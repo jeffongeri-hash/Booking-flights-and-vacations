@@ -1,0 +1,532 @@
+"""Airline loyalty program data — award charts, sweet spots, and program details.
+
+Covers the major programs used for points maximization, with real award pricing
+data to help the agent calculate redemption values.
+"""
+from __future__ import annotations
+from dataclasses import dataclass, field
+from typing import Optional
+
+
+@dataclass
+class AwardZone:
+    """Region-to-region award pricing."""
+    origin_region: str
+    destination_region: str
+    economy_miles: int
+    business_miles: Optional[int]
+    first_miles: Optional[int]
+    notes: str = ""
+
+
+@dataclass
+class SweetSpot:
+    """An exceptionally valuable award redemption."""
+    title: str
+    program: str
+    description: str
+    example_miles: int
+    example_cabin: str
+    typical_cash_value_usd: int
+    cpp: float   # Cents per point
+    how_to_book: str
+    tips: str = ""
+
+
+@dataclass
+class LoyaltyProgram:
+    name: str
+    program_id: str
+    airline: str
+    alliance: str        # Star Alliance / Oneworld / SkyTeam / Independent
+    currency_name: str   # Miles / Points / Avios
+    base_earn_rate: float  # Miles per $ on the airline
+    award_zones: list[AwardZone] = field(default_factory=list)
+    sweet_spots: list[SweetSpot] = field(default_factory=list)
+    transfer_from_cards: list[str] = field(default_factory=list)  # card program IDs
+    partner_airlines: list[str] = field(default_factory=list)
+    fuel_surcharges: bool = False
+    notes: str = ""
+
+
+# ─── Award Zone Helpers ───────────────────────────────────────────────────────
+
+def _zone(o, d, econ, biz, first, notes=""):
+    return AwardZone(o, d, econ, biz, first, notes)
+
+
+# ─── Program Definitions ─────────────────────────────────────────────────────
+
+PROGRAMS: dict[str, LoyaltyProgram] = {
+
+    # ── United MileagePlus ────────────────────────────────────────────────────
+    "united": LoyaltyProgram(
+        name="MileagePlus",
+        program_id="united",
+        airline="United Airlines",
+        alliance="Star Alliance",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=["chase_sapphire_reserve", "chase_sapphire_preferred", "chase_ink_preferred"],
+        partner_airlines=["Lufthansa", "ANA", "Singapore Airlines", "Air Canada", "Turkish Airlines",
+                          "Swiss", "Austrian", "Copa", "Avianca", "THAI"],
+        fuel_surcharges=False,  # United doesn't add fuel surcharges
+        award_zones=[
+            _zone("US", "US", 5_000, 20_000, None, "Domestic saver"),
+            _zone("US", "Caribbean", 17_500, 35_000, None),
+            _zone("US", "Europe", 30_000, 60_000, 80_000, "Saver level"),
+            _zone("US", "Asia", 35_000, 70_000, 110_000, "Saver level"),
+            _zone("US", "Middle East", 40_000, 80_000, 110_000),
+            _zone("US", "South America", 30_000, 68_000, None),
+            _zone("US", "Africa", 45_000, 85_000, None),
+            _zone("US", "Australia", 40_000, 80_000, 110_000),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="US Domestic Saver",
+                program="united",
+                description="Short-haul domestic flights for as low as 5,000 miles one-way",
+                example_miles=5_000,
+                example_cabin="Economy",
+                typical_cash_value_usd=100,
+                cpp=2.0,
+                how_to_book="united.com → Saver awards → Sort by miles",
+                tips="Best for expensive short hops like LAX-SFO or NYC area flights",
+            ),
+            SweetSpot(
+                title="US to Europe Business (Lufthansa/Swiss)",
+                program="united",
+                description="Business class to Europe on Star Alliance partners",
+                example_miles=70_000,
+                example_cabin="Business",
+                typical_cash_value_usd=4_000,
+                cpp=5.7,
+                how_to_book="Call United at 1-800-UNITED-1 for partner space",
+                tips="Lufthansa First Class is a legendary product but charges fuel surcharges",
+            ),
+        ],
+        notes="Dynamic pricing on United metal; partner awards still have saver charts",
+    ),
+
+    # ── Delta SkyMiles ────────────────────────────────────────────────────────
+    "delta": LoyaltyProgram(
+        name="SkyMiles",
+        program_id="delta",
+        airline="Delta Air Lines",
+        alliance="SkyTeam",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=["amex_platinum", "amex_gold", "amex_green"],
+        partner_airlines=["Air France", "KLM", "Korean Air", "Virgin Atlantic", "Aeromexico", "WestJet"],
+        fuel_surcharges=False,
+        award_zones=[
+            _zone("US", "US", 5_000, 25_000, None, "Highly dynamic"),
+            _zone("US", "Europe", 30_000, 50_000, None, "Dynamic; no chart"),
+            _zone("US", "Asia", 35_000, 70_000, None, "Dynamic"),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Virgin Atlantic Upper Class to London",
+                program="delta",
+                description="Virgin Atlantic awards routed via Delta SkyMiles — occasional sweet spot",
+                example_miles=50_000,
+                example_cabin="Business",
+                typical_cash_value_usd=3_000,
+                cpp=6.0,
+                how_to_book="delta.com — search Virgin Atlantic routes",
+                tips="Delta has fully dynamic pricing; value varies widely. Transfer Amex MR instead.",
+            ),
+        ],
+        notes="Fully dynamic pricing — no published award chart. Value is inconsistent.",
+    ),
+
+    # ── American AAdvantage ───────────────────────────────────────────────────
+    "american": LoyaltyProgram(
+        name="AAdvantage",
+        program_id="american",
+        airline="American Airlines",
+        alliance="Oneworld",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=["citi_thankyou_premier", "barclay_aa"],
+        partner_airlines=["British Airways", "Iberia", "Cathay Pacific", "Japan Airlines",
+                          "Finnair", "Qatar Airways", "Royal Jordanian", "Alaska Airlines"],
+        fuel_surcharges=True,  # on some partners
+        award_zones=[
+            _zone("US", "Europe", 30_000, 57_500, 85_000, "Web specials can be lower"),
+            _zone("US", "Asia", 35_000, 67_500, 110_000),
+            _zone("US", "Australia", 40_000, 72_500, 110_000),
+            _zone("US", "Caribbean", 17_500, 35_000, None),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Japan Airlines First Class via Alaska",
+                program="american",
+                description="JAL First Class from US to Japan — one of the best first-class products in the world",
+                example_miles=110_000,
+                example_cabin="First",
+                typical_cash_value_usd=10_000,
+                cpp=9.1,
+                how_to_book="ba.com partner search, or call AA",
+                tips="Book as far in advance as possible — JAL releases space ~355 days out",
+            ),
+            SweetSpot(
+                title="Cathay Pacific Business Class to Asia",
+                program="american",
+                description="Cathay Pacific Business Class from US West Coast to Hong Kong/Asia",
+                example_miles=67_500,
+                example_cabin="Business",
+                typical_cash_value_usd=4_500,
+                cpp=6.7,
+                how_to_book="aa.com partner awards",
+                tips="Watch for reduced mileage partner awards",
+            ),
+        ],
+        notes="Partner awards still use a chart; AA flights are partially dynamic",
+    ),
+
+    # ── Alaska Mileage Plan ───────────────────────────────────────────────────
+    "alaska": LoyaltyProgram(
+        name="Mileage Plan",
+        program_id="alaska",
+        airline="Alaska Airlines",
+        alliance="Oneworld (partial)",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=[],  # No major transferable currencies
+        partner_airlines=["Japan Airlines", "Cathay Pacific", "British Airways", "Finnair",
+                          "Singapore Airlines", "Qantas", "Emirates", "Condor"],
+        fuel_surcharges=False,
+        award_zones=[
+            _zone("US", "Asia", 40_000, 70_000, None, "JAL / Cathay sweet spot"),
+            _zone("US", "Europe", 27_500, 57_500, None),
+            _zone("US", "Australia", 45_000, 100_000, None),
+            _zone("US", "South America", 30_000, 65_000, None),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Japan Airlines Business Class",
+                program="alaska",
+                description="JAL Biz Class from US to Asia — phenomenal value on one of the best business products",
+                example_miles=70_000,
+                example_cabin="Business",
+                typical_cash_value_usd=4_000,
+                cpp=5.7,
+                how_to_book="alaskaair.com partner awards",
+                tips="Alaska charges NO fuel surcharges on JAL — huge advantage over AA",
+            ),
+            SweetSpot(
+                title="Cathay Pacific First Class",
+                program="alaska",
+                description="Cathay Pacific First Class from US to Asia — incredible Champagne and caviar service",
+                example_miles=70_000,
+                example_cabin="First",
+                typical_cash_value_usd=10_000,
+                cpp=14.3,
+                how_to_book="alaskaair.com partner search — incredibly rare availability",
+                tips="One of the highest CPP redemptions in all of points travel. Limited to 1-2 seats.",
+            ),
+        ],
+        notes="No fuel surcharges on partners. Best partner award chart in the industry.",
+    ),
+
+    # ── Air Canada Aeroplan ───────────────────────────────────────────────────
+    "aeroplan": LoyaltyProgram(
+        name="Aeroplan",
+        program_id="aeroplan",
+        airline="Air Canada",
+        alliance="Star Alliance",
+        currency_name="Points",
+        base_earn_rate=1.0,
+        transfer_from_cards=["chase_sapphire_reserve", "chase_sapphire_preferred",
+                              "amex_platinum", "capital_one_venture_x", "capital_one_venture",
+                              "td_first_class"],
+        partner_airlines=["Lufthansa", "United", "Singapore Airlines", "ANA", "Ethiopian",
+                          "Turkish Airlines", "SWISS", "Austrian", "Avianca", "Copa"],
+        fuel_surcharges=False,  # No fuel surcharges on non-AC metal
+        award_zones=[
+            _zone("US", "Europe", 30_000, 65_000, None, "Near/Short Haul Europe cheaper"),
+            _zone("US", "Asia", 35_000, 75_000, 100_000),
+            _zone("US", "Middle East", 45_000, 85_000, None),
+            _zone("North America", "Australia", 45_000, 90_000, None),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Lufthansa First Class via Aeroplan",
+                program="aeroplan",
+                description="Lufthansa First Class from US to Europe — seats ICE A380 first class suite",
+                example_miles=105_000,
+                example_cabin="First",
+                typical_cash_value_usd=10_000,
+                cpp=9.5,
+                how_to_book="aeroplan.com — book 181+ days out, or call Air Canada",
+                tips="Aeroplan doesn't add fuel surcharges on LH First. Book way in advance.",
+            ),
+            SweetSpot(
+                title="Singapore Suites (First Class) to Asia",
+                program="aeroplan",
+                description="Singapore Airlines First Class Suites — the benchmark for luxury travel",
+                example_miles=92_000,
+                example_cabin="First",
+                typical_cash_value_usd=12_000,
+                cpp=13.0,
+                how_to_book="aeroplan.com — find partner space then transfer",
+                tips="Transfer from Chase UR or Capital One. Extremely limited availability.",
+            ),
+        ],
+        notes="Strong partner network, no fuel surcharges, distance-based pricing = great value",
+    ),
+
+    # ── Turkish Miles&Smiles ──────────────────────────────────────────────────
+    "turkish": LoyaltyProgram(
+        name="Miles&Smiles",
+        program_id="turkish",
+        airline="Turkish Airlines",
+        alliance="Star Alliance",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=["capital_one_venture_x", "capital_one_venture",
+                              "citi_thankyou_premier"],
+        partner_airlines=["United", "Lufthansa", "ANA", "Singapore Airlines", "Air Canada",
+                          "SWISS", "Austrian", "Air New Zealand", "Thai", "LOT", "Avianca"],
+        fuel_surcharges=False,
+        award_zones=[
+            _zone("US", "Europe", 17_500, 45_000, None, "Incredible value — no fuel surcharges!"),
+            _zone("US", "Asia", 27_500, 50_000, 67_500),
+            _zone("US", "Middle East", 17_500, 45_000, None),
+            _zone("US", "Africa", 17_500, 45_000, None),
+            _zone("US", "South America", 17_500, 45_000, None),
+            _zone("Europe", "Asia", 22_500, 45_000, 67_500),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Business Class to Europe (HUGE Value)",
+                program="turkish",
+                description="Star Alliance Business Class to Europe for only 45,000 miles — incredible!",
+                example_miles=45_000,
+                example_cabin="Business",
+                typical_cash_value_usd=3_500,
+                cpp=7.8,
+                how_to_book="Turkish Airlines website or app — partner search",
+                tips="Use Capital One miles 1:1 to Turkish. No fuel surcharges. Best EU business value.",
+            ),
+            SweetSpot(
+                title="First Class to Japan / Asia (ANA)",
+                program="turkish",
+                description="ANA or other Star Alliance First Class to Asia",
+                example_miles=67_500,
+                example_cabin="First",
+                typical_cash_value_usd=10_000,
+                cpp=14.8,
+                how_to_book="Turkish Miles&Smiles website → partner awards",
+                tips="THE best use of Capital One miles. Transfer instantly, search then book fast.",
+            ),
+            SweetSpot(
+                title="US Domestic via United (Best Value)",
+                program="turkish",
+                description="United flights within the US booked via Turkish — as low as 7,500 miles",
+                example_miles=7_500,
+                example_cabin="Economy",
+                typical_cash_value_usd=150,
+                cpp=2.0,
+                how_to_book="turkish.com → miles&smiles → use miles → partner awards",
+                tips="Transfer from Capital One. Great for expensive last-minute domestic routes.",
+            ),
+        ],
+        notes="Capital One transfers 1:1. NO fuel surcharges. Award chart still intact — underrated gem!",
+    ),
+
+    # ── British Airways Avios ─────────────────────────────────────────────────
+    "british_airways": LoyaltyProgram(
+        name="Executive Club (Avios)",
+        program_id="british_airways",
+        airline="British Airways",
+        alliance="Oneworld",
+        currency_name="Avios",
+        base_earn_rate=1.5,
+        transfer_from_cards=["chase_sapphire_reserve", "chase_sapphire_preferred",
+                              "amex_platinum", "capital_one_venture_x", "capital_one_venture"],
+        partner_airlines=["American Airlines", "Iberia", "Finnair", "Cathay Pacific",
+                          "Japan Airlines", "Qatar Airways", "Royal Air Maroc", "SriLankan"],
+        fuel_surcharges=True,  # Infamous fuel surcharges on BA and partners
+        award_zones=[
+            _zone("US", "UK", 13_000, 50_000, None, "Zone 5 — beware fuel surcharges"),
+            _zone("US East", "Europe", 13_000, 50_000, None, "Zone 4-5"),
+            _zone("US West", "Asia", 21_750, 87_000, None),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Short-Haul AA Flights (No Fuel Surcharge!)",
+                program="british_airways",
+                description="American Airlines flights under 1,151 miles for as low as 7,500 Avios",
+                example_miles=7_500,
+                example_cabin="Economy",
+                typical_cash_value_usd=150,
+                cpp=2.0,
+                how_to_book="ba.com → use Avios → search AA flights in US",
+                tips="Best for: ORD-DTW, NYC-BOS/PHL, LAX-SAN. Distance-based pricing means short = cheap.",
+            ),
+            SweetSpot(
+                title="Japan Airlines First (No BA Fuel Surcharge)",
+                program="british_airways",
+                description="JAL First Class from US West Coast to Japan — no BA fuel surcharge",
+                example_miles=80_000,
+                example_cabin="First",
+                typical_cash_value_usd=10_000,
+                cpp=12.5,
+                how_to_book="ba.com — book JAL as partner",
+                tips="Must credit to BA Avios, not AA. Search ba.com or call. Very limited space.",
+            ),
+        ],
+        notes="Fuel surcharges are very high on BA metal. Best used on AA short hops or JAL.",
+    ),
+
+    # ── Singapore KrisFlyer ───────────────────────────────────────────────────
+    "singapore": LoyaltyProgram(
+        name="KrisFlyer",
+        program_id="singapore",
+        airline="Singapore Airlines",
+        alliance="Star Alliance",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=["amex_platinum", "capital_one_venture_x", "chase_sapphire_reserve",
+                              "capital_one_venture"],
+        partner_airlines=["Lufthansa", "United", "Air Canada", "ANA", "Cathay Pacific",
+                          "Turkish Airlines", "Virgin Australia", "Air China"],
+        fuel_surcharges=True,  # On SQ metal and some partners
+        award_zones=[
+            _zone("US", "Singapore", 67_500, 137_500, 225_000, "Zone 15 — expensive in miles"),
+            _zone("US", "Japan/Korea", 17_000, 43_000, 57_500),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Singapore Suites First Class",
+                program="singapore",
+                description="The most iconic first-class product in aviation — private suite with closing door",
+                example_miles=225_000,
+                example_cabin="First (Suites)",
+                typical_cash_value_usd=25_000,
+                cpp=11.1,
+                how_to_book="singaporeair.com — only 1-2 seats per flight, book early",
+                tips="Transfer Amex MR. Look for Award Saver availability. Only on A380/A350 routes.",
+            ),
+        ],
+        notes="Suites are spectacular but pricey in miles. Better to book via Aeroplan.",
+    ),
+
+    # ── Air France/KLM Flying Blue ────────────────────────────────────────────
+    "flying_blue": LoyaltyProgram(
+        name="Flying Blue",
+        program_id="flying_blue",
+        airline="Air France / KLM",
+        alliance="SkyTeam",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=["amex_platinum", "amex_gold", "capital_one_venture_x",
+                              "capital_one_venture", "chase_sapphire_reserve", "chase_sapphire_preferred"],
+        partner_airlines=["Delta", "Korean Air", "Kenya Airways", "Air Austral"],
+        fuel_surcharges=True,
+        award_zones=[
+            _zone("US", "Europe", 20_000, 50_000, None, "Monthly Promo Awards can halve this"),
+            _zone("US", "Africa", 27_500, 80_000, None),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Monthly Promo Awards (US–Europe Business)",
+                program="flying_blue",
+                description="Flying Blue releases half-price 'Promo' awards monthly — often 25k biz to Europe",
+                example_miles=25_000,
+                example_cabin="Business",
+                typical_cash_value_usd=3_000,
+                cpp=12.0,
+                how_to_book="flyingblue.com — check first of each month for Promo awards",
+                tips="Set alerts. Transfer Amex MR 1:1 or Chase UR 1:1. Act fast — sells out in hours.",
+            ),
+        ],
+        notes="Promo awards are the main reason to use Flying Blue. Normal pricing is mediocre.",
+    ),
+
+    # ── Emirates Skywards ─────────────────────────────────────────────────────
+    "emirates": LoyaltyProgram(
+        name="Skywards",
+        program_id="emirates",
+        airline="Emirates",
+        alliance="Independent",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=["amex_platinum", "chase_sapphire_reserve", "chase_sapphire_preferred",
+                              "capital_one_venture_x"],
+        partner_airlines=["Qantas", "flydubai"],
+        fuel_surcharges=True,
+        award_zones=[
+            _zone("US", "Dubai/UAE", 72_500, 147_500, None),
+            _zone("US", "Europe via DXB", 90_000, 165_000, None),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Emirates First Class (The Game-Changer)",
+                program="emirates",
+                description="Emirates A380 First Class with shower spa and bar — bucket list experience",
+                example_miles=125_000,
+                example_cabin="First",
+                typical_cash_value_usd=15_000,
+                cpp=12.0,
+                how_to_book="emirates.com — book awards directly or via Chase UR",
+                tips="Transfer Chase UR or Amex MR. Fuel surcharges are high. Worth it for the experience.",
+            ),
+        ],
+        notes="High fuel surcharges but the product is world-class. Best for bucket-list travelers.",
+    ),
+
+    # ── Hyatt World of Hyatt ──────────────────────────────────────────────────
+    "hyatt": LoyaltyProgram(
+        name="World of Hyatt",
+        program_id="hyatt",
+        airline="N/A (Hotel Program)",
+        alliance="N/A",
+        currency_name="Points",
+        base_earn_rate=5.0,
+        transfer_from_cards=["chase_sapphire_reserve", "chase_sapphire_preferred"],
+        partner_airlines=[],
+        fuel_surcharges=False,
+        sweet_spots=[
+            SweetSpot(
+                title="Park Hyatt Hotels (Category 1-7)",
+                program="hyatt",
+                description="Park Hyatt properties from 3,500–45,000 points/night. Cash rates $300-$2,000+",
+                example_miles=15_000,
+                example_cabin="Hotel Room",
+                typical_cash_value_usd=600,
+                cpp=4.0,
+                how_to_book="world.hyatt.com",
+                tips="Transfer 1:1 from Chase UR. Category 7 Park Hyatts like NYC or Tokyo = amazing value.",
+            ),
+        ],
+        notes="Best hotel program for transfer value. Chase UR 1:1 transfer.",
+    ),
+}
+
+
+# ─── Convenience functions ────────────────────────────────────────────────────
+
+def get_program(program_id: str) -> Optional[LoyaltyProgram]:
+    return PROGRAMS.get(program_id.lower())
+
+
+def get_all_programs() -> list[LoyaltyProgram]:
+    return list(PROGRAMS.values())
+
+
+def get_programs_in_alliance(alliance: str) -> list[LoyaltyProgram]:
+    return [p for p in PROGRAMS.values() if alliance.lower() in p.alliance.lower()]
+
+
+def get_sweet_spots_for_route(origin_region: str, dest_region: str) -> list[tuple[LoyaltyProgram, AwardZone]]:
+    """Find programs/zones relevant to a region pair."""
+    results = []
+    for prog in PROGRAMS.values():
+        for zone in prog.award_zones:
+            if (origin_region.lower() in zone.origin_region.lower() and
+                    dest_region.lower() in zone.destination_region.lower()):
+                results.append((prog, zone))
+    return results
