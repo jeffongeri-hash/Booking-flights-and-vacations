@@ -185,17 +185,18 @@ PROGRAMS: dict[str, LoyaltyProgram] = {
         notes="Partner awards still use a chart; AA flights are partially dynamic",
     ),
 
-    # ── Alaska Mileage Plan ───────────────────────────────────────────────────
+    # ── Alaska Atmos Rewards (formerly Mileage Plan) ───────────────────────────
     "alaska": LoyaltyProgram(
-        name="Mileage Plan",
+        name="Atmos Rewards",
         program_id="alaska",
         airline="Alaska Airlines",
-        alliance="Oneworld (partial)",
+        alliance="Oneworld",
         currency_name="Miles",
         base_earn_rate=1.0,
-        transfer_from_cards=[],  # No major transferable currencies
+        transfer_from_cards=["bilt_rewards", "marriott_bonvoy"],
         partner_airlines=["Japan Airlines", "Cathay Pacific", "British Airways", "Finnair",
-                          "Singapore Airlines", "Qantas", "Emirates", "Condor"],
+                          "Singapore Airlines", "Qantas", "Emirates", "Korean Air",
+                          "Starlux Airlines", "Condor", "Fiji Airways"],
         fuel_surcharges=False,
         award_zones=[
             _zone("US", "Asia", 40_000, 70_000, None, "JAL / Cathay sweet spot"),
@@ -218,16 +219,20 @@ PROGRAMS: dict[str, LoyaltyProgram] = {
             SweetSpot(
                 title="Cathay Pacific First Class",
                 program="alaska",
-                description="Cathay Pacific First Class from US to Asia — incredible Champagne and caviar service",
+                description="Cathay Pacific First Class from US to Asia — Champagne and caviar at 30,000 feet",
                 example_miles=70_000,
                 example_cabin="First",
                 typical_cash_value_usd=10_000,
                 cpp=14.3,
                 how_to_book="alaskaair.com partner search — incredibly rare availability",
-                tips="One of the highest CPP redemptions in all of points travel. Limited to 1-2 seats.",
+                tips="One of the highest CPP redemptions in travel. Alaska is the ONLY major program to book Starlux Airlines.",
             ),
         ],
-        notes="No fuel surcharges on partners. Best partner award chart in the industry.",
+        notes=(
+            "Renamed from Mileage Plan to Atmos Rewards in 2025. "
+            "No fuel surcharges on any partner — best partner award chart in the industry. "
+            "Unique partner: only program that can book Starlux Airlines (new ultra-premium Taiwanese carrier)."
+        ),
     ),
 
     # ── Air Canada Aeroplan ───────────────────────────────────────────────────
@@ -300,40 +305,46 @@ PROGRAMS: dict[str, LoyaltyProgram] = {
         ],
         sweet_spots=[
             SweetSpot(
-                title="Business Class to Europe (HUGE Value)",
+                title="Business Class to Europe — Direct Flights",
                 program="turkish",
-                description="Star Alliance Business Class to Europe for only 45,000 miles — incredible!",
+                description="Star Alliance Business Class on DIRECT flights to Europe — no connection surcharge",
                 example_miles=45_000,
                 example_cabin="Business",
                 typical_cash_value_usd=3_500,
                 cpp=7.8,
-                how_to_book="Turkish Airlines website or app — partner search",
-                tips="Use Capital One miles 1:1 to Turkish. No fuel surcharges. Best EU business value.",
+                how_to_book="Turkish Airlines website or app — partner search (non-stop only)",
+                tips=(
+                    "Devaluation Feb 15, 2025: connections now priced separately per segment. "
+                    "Book non-stop flights to get the full 45k rate. Capital One, Citi, Bilt all transfer 1:1."
+                ),
+            ),
+            SweetSpot(
+                title="United Transcon Polaris Business",
+                program="turkish",
+                description="United Polaris Business Class on transcontinental routes (NYC-LAX/SFO) for 22,500 miles",
+                example_miles=22_500,
+                example_cabin="Business",
+                typical_cash_value_usd=600,
+                cpp=2.7,
+                how_to_book="turkish.com → partner awards → United transcon routes",
+                tips="Great post-devaluation sweet spot for domestic premium travel. Transfer Capital One instantly.",
             ),
             SweetSpot(
                 title="First Class to Japan / Asia (ANA)",
                 program="turkish",
-                description="ANA or other Star Alliance First Class to Asia",
+                description="ANA First Class to Asia — still available despite devaluation",
                 example_miles=67_500,
                 example_cabin="First",
                 typical_cash_value_usd=10_000,
                 cpp=14.8,
-                how_to_book="Turkish Miles&Smiles website → partner awards",
-                tips="THE best use of Capital One miles. Transfer instantly, search then book fast.",
-            ),
-            SweetSpot(
-                title="US Domestic via United (Best Value)",
-                program="turkish",
-                description="United flights within the US booked via Turkish — as low as 7,500 miles",
-                example_miles=7_500,
-                example_cabin="Economy",
-                typical_cash_value_usd=150,
-                cpp=2.0,
-                how_to_book="turkish.com → miles&smiles → use miles → partner awards",
-                tips="Transfer from Capital One. Great for expensive last-minute domestic routes.",
+                how_to_book="turkish.com → miles&smiles → partner awards → ANA",
+                tips="THE best use of Capital One or Bilt miles. Transfer instantly, search first then book.",
             ),
         ],
-        notes="Capital One transfers 1:1. NO fuel surcharges. Award chart still intact — underrated gem!",
+        notes=(
+            "Devalued Feb 15, 2025: connecting flights now priced per-segment — book non-stop routes for best value. "
+            "Direct flights to Europe and Asia still excellent. Capital One, Citi, Bilt all transfer 1:1 instantly."
+        ),
     ),
 
     # ── British Airways Avios ─────────────────────────────────────────────────
@@ -464,18 +475,36 @@ PROGRAMS: dict[str, LoyaltyProgram] = {
         ],
         sweet_spots=[
             SweetSpot(
-                title="Emirates First Class (The Game-Changer)",
+                title="Emirates First Class (Bucket List)",
                 program="emirates",
-                description="Emirates A380 First Class with shower spa and bar — bucket list experience",
+                description="Emirates A380 First Class with shower spa and bar — the world's most famous first class product",
                 example_miles=125_000,
                 example_cabin="First",
                 typical_cash_value_usd=15_000,
                 cpp=12.0,
-                how_to_book="emirates.com — book awards directly or via Chase UR",
-                tips="Transfer Chase UR or Amex MR. Fuel surcharges are high. Worth it for the experience.",
+                how_to_book="emirates.com — book awards directly; Amex/C1/Citi all transfer (verify current ratio)",
+                tips=(
+                    "New partner award chart released March 4, 2026 — partner rates dropped up to 76%. "
+                    "Amex MR now transfers at 1:0.8. Fuel surcharges are high but the experience is unmatched."
+                ),
+            ),
+            SweetSpot(
+                title="Emirates Partner Awards (New Chart Mar 2026)",
+                program="emirates",
+                description="New distance-based partner award chart — rates dropped dramatically March 4, 2026",
+                example_miles=40_000,
+                example_cabin="Business",
+                typical_cash_value_usd=3_000,
+                cpp=7.5,
+                how_to_book="emirates.com → Book with Miles → partner airlines",
+                tips="Rates for partner airlines (JAL, qantas, etc.) dropped up to 76% in March 2026. Now very competitive.",
             ),
         ],
-        notes="High fuel surcharges but the product is world-class. Best for bucket-list travelers.",
+        notes=(
+            "New partner award chart released March 4, 2026 — partner redemption rates dropped up to 76%, "
+            "making Emirates Skywards significantly more valuable for partner awards. "
+            "Note: Amex MR now transfers at 1:0.8 (not 1:1). Fuel surcharges on Emirates metal."
+        ),
     ),
 
     # ── Avianca LifeMiles ─────────────────────────────────────────────────────
@@ -547,13 +576,17 @@ PROGRAMS: dict[str, LoyaltyProgram] = {
             SweetSpot(
                 title="ANA First Class NYC to Tokyo (Legendary)",
                 program="virgin_atlantic",
-                description="ANA First Class one-way from US East to Tokyo — legendary sweet spot via Virgin Miles",
-                example_miles=55_000,
+                description="ANA First Class one-way from US East to Tokyo — greatest sweet spot in all of travel",
+                example_miles=57_500,
                 example_cabin="First",
                 typical_cash_value_usd=12_000,
-                cpp=21.8,
-                how_to_book="Transfer Amex MR → Virgin Atlantic → book ANA.com partner award",
-                tips="55,000 miles one-way NYC-TYO in ANA First. ONE of the greatest value in travel. ANA releases space ~355 days out.",
+                cpp=20.9,
+                how_to_book="Transfer Amex/Chase/Citi/Bilt → Virgin Atlantic → book on ana.com partner search",
+                tips=(
+                    "57,500 miles NYC→TYO (US East), 85,000 from US West. "
+                    "ANA releases First Class space ~355 days out — set calendar reminders. "
+                    "Only mild fuel surcharges ($150–250). The single best CPP redemption in points travel."
+                ),
             ),
             SweetSpot(
                 title="Delta One Business Class to Europe",
@@ -613,6 +646,99 @@ PROGRAMS: dict[str, LoyaltyProgram] = {
             ),
         ],
         notes="AmEx → Asia Miles downgraded to 1:0.8 effective 2026-03-01. Citi, Capital One, Bilt remain 1:1.",
+    ),
+
+    # ── Qatar Privilege Club ──────────────────────────────────────────────────
+    "qatar_privilege_club": LoyaltyProgram(
+        name="Privilege Club",
+        program_id="qatar_privilege_club",
+        airline="Qatar Airways",
+        alliance="Oneworld",
+        currency_name="Avios",
+        base_earn_rate=1.0,
+        transfer_from_cards=["amex_platinum", "citi_thankyou_premier",
+                              "capital_one_venture_x", "bilt_rewards"],
+        partner_airlines=["American Airlines", "British Airways", "Cathay Pacific", "Japan Airlines",
+                          "Iberia", "Finnair", "Alaska Airlines", "Royal Jordanian"],
+        fuel_surcharges=False,
+        award_zones=[
+            _zone("US", "Middle East", 50_000, 70_000, None, "Saver level"),
+            _zone("US", "Europe", 30_000, 70_000, 100_000),
+            _zone("US", "Asia", 35_000, 75_000, 110_000),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Qatar Qsuites Business Class (Best Business Product)",
+                program="qatar_privilege_club",
+                description="Qatar Qsuites — the only double-bed business class in aviation, winner of Skytrax 5 years running",
+                example_miles=70_000,
+                example_cabin="Business",
+                typical_cash_value_usd=5_000,
+                cpp=7.1,
+                how_to_book="qatarairways.com → Use Avios → search Qsuites routes",
+                tips=(
+                    "70,000 Avios one-way saver. Amex, Citi, Capital One, Bilt all transfer 1:1. "
+                    "Qatar releases award space 361 days out — one of the most generous booking windows. "
+                    "No fuel surcharges on Oneworld partners."
+                ),
+            ),
+            SweetSpot(
+                title="Qatar First Class (Al Safwa) to Doha",
+                program="qatar_privilege_club",
+                description="Qatar First Class on the A380/A350 — exclusive Al Safwa lounge in Doha included",
+                example_miles=100_000,
+                example_cabin="First",
+                typical_cash_value_usd=10_000,
+                cpp=10.0,
+                how_to_book="qatarairways.com → Privilege Club → search First Class awards",
+                tips="Rare availability but worth the search. Connect through Doha for the Al Safwa lounge experience.",
+            ),
+        ],
+        notes=(
+            "Qatar Qsuites is widely considered the best business class product in the world. "
+            "Avios are shared with British Airways and Iberia — same currency, book where availability is found. "
+            "No fuel surcharges on Oneworld partner awards."
+        ),
+    ),
+
+    # ── Korean Air SKYPASS ────────────────────────────────────────────────────
+    "korean_air": LoyaltyProgram(
+        name="SKYPASS",
+        program_id="korean_air",
+        airline="Korean Air",
+        alliance="SkyTeam",
+        currency_name="Miles",
+        base_earn_rate=1.0,
+        transfer_from_cards=[],   # No major US card transfer partners
+        partner_airlines=["Delta Air Lines", "Air France", "KLM", "Aeromexico",
+                          "Czech Airlines", "Alaska Airlines", "Xiamen Airlines"],
+        fuel_surcharges=True,
+        award_zones=[
+            _zone("US", "Korea/Japan", 40_000, 80_000, 110_000),
+            _zone("US", "Europe", 45_000, 80_000, 120_000, "RT pricing available"),
+        ],
+        sweet_spots=[
+            SweetSpot(
+                title="Round-Trip Business Class to Europe",
+                program="korean_air",
+                description="Korean Air Business Class round-trip to Europe for 80,000 miles — fixed chart still available",
+                example_miles=80_000,
+                example_cabin="Business",
+                typical_cash_value_usd=6_000,
+                cpp=7.5,
+                how_to_book="koreanair.com → SkyPass Miles → search Business awards",
+                tips=(
+                    "One of the few programs with a published round-trip award chart to Europe. "
+                    "Korean Air Prestige Suites is an excellent business product. "
+                    "No major US credit card transfers — must earn through Korean Air flights or co-brand card."
+                ),
+            ),
+        ],
+        notes=(
+            "No major US credit card transfer partnerships. "
+            "Earn miles via Korean Air flights, the SKYPASS Visa, or Marriott Bonvoy transfers. "
+            "Published award chart — rare and valuable in the era of dynamic pricing."
+        ),
     ),
 
     # ── JetBlue TrueBlue ──────────────────────────────────────────────────────

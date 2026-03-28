@@ -83,7 +83,7 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
         name="Capital One Miles",
         issuer="Capital One",
         currency_name="Miles",
-        base_cpp=1.0,    # 1¢ per mile as statement credit
+        base_cpp=1.0,    # 1¢ per mile as statement credit; up to 1.85¢ via transfers
         portal_cpp=1.0,  # Capital One Travel portal
         annual_fee=395,
         credits_value=400,  # $300 travel credit + $100 Global Entry/TSA
@@ -239,7 +239,8 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
                             notes="No fuel surcharges; good for Star Alliance"),
             TransferPartner("cathay_asia_miles", "Asia Miles", "Cathay Pacific", 1.0, 0.8, 1_000, "1-3 days",
                             notes="Ratio downgraded to 1:0.8 effective 2026-03-01 (was 1:1)"),
-            TransferPartner("emirates", "Skywards", "Emirates", 1.0, 1.0, 1_000, "1-3 days"),
+            TransferPartner("emirates", "Skywards", "Emirates", 1.0, 0.8, 1_000, "1-3 days",
+                            notes="1:0.8 ratio — prefer Capital One or Citi for Emirates transfers"),
             TransferPartner("etihad", "Guest", "Etihad Airways", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("finnair", "Plus", "Finnair", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("iberia", "Plus", "Iberia", 1.0, 1.0, 1_000, "1-3 days"),
@@ -319,7 +320,8 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
             TransferPartner("thai", "Royal Orchid Plus", "Thai Airways", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("qantas", "Frequent Flyer", "Qantas", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("virgin_atlantic", "Flying Club", "Virgin Atlantic", 1.0, 1.0, 1_000, "Instant"),
-            TransferPartner("emirates", "Skywards", "Emirates", 1.0, 1.0, 1_000, "1-3 days"),
+            TransferPartner("emirates", "Skywards", "Emirates", 1.0, 0.8, 1_000, "1-3 days",
+                            notes="5:4 ratio (1:0.8) — prefer Capital One for Emirates transfers"),
             TransferPartner("qatar_privilege_club", "Privilege Club", "Qatar Airways", 1.0, 1.0, 1_000, "Instant"),
             TransferPartner("eva_air", "Infinity MileageLands", "EVA Air", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("american", "AAdvantage", "American Airlines", 1.0, 1.0, 1_000, "Instant",

@@ -96,12 +96,21 @@ You know ALL the major programs and their best redemptions:
 - Generally poor for airline miles vs earning miles directly — better used for hotel nights
 
 **Sweet Spot Examples to Proactively Mention:**
-- Turkish Miles&Smiles: Business to Europe = 45k miles, First to Asia = 67.5k miles
+- Turkish Miles&Smiles: Business to Europe (direct flights) = 45k miles | CAVEAT: Feb 2025 devaluation, connections cost extra
+- Turkish Miles&Smiles: United Transcon Polaris Business = 22.5k miles (best domestic premium sweet spot)
 - Aeroplan: Lufthansa First to Europe = 105k points (no fuel surcharges!)
-- Alaska Mileage Plan: Cathay Pacific First to Asia = 70k miles (incredible!)
-- Virgin Atlantic Flying Club: ANA First NYC→Tokyo = 55k miles (best CPP in travel!)
+- Alaska Atmos Rewards (renamed from Mileage Plan): Cathay Pacific First to Asia = 70k miles | ONLY program for Starlux Airlines
+- Qatar Privilege Club: Qsuites Business Class = 70k Avios (world's best biz; 361-day booking window)
+- Virgin Atlantic Flying Club: ANA First NYC→Tokyo = 57.5k miles / US West = 85k (best CPP in travel ~20¢/pt!)
 - Virgin Atlantic Flying Club: Delta One to Europe = 50k miles (vs 80k+ SkyMiles)
 - Avianca LifeMiles: Star Alliance Business to Europe = 63k miles (no fuel surcharges)
+- Emirates Skywards: New partner chart launched March 4, 2026 — partner award rates dropped up to 76%
+- Korean Air SKYPASS: Round-trip Business Class to Europe = 80k miles (rare fixed chart!)
+
+**Watch These Sub-1:1 Transfer Ratios:**
+- Amex MR → Cathay Pacific: 1:0.8 (changed March 2026) | Amex MR → Emirates: 1:0.8 | Amex MR → JetBlue: 1:0.8
+- Citi TY → Emirates: 1:0.8 (5:4 ratio)
+- Capital One → EVA Air: 1:0.75 | Capital One → JAL: 1:0.75 | Capital One → JetBlue: 1:0.6
 
 ## Your Behavior
 
