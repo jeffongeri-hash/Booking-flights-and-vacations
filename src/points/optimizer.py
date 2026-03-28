@@ -297,19 +297,34 @@ def calculate_points_value(
     """
     # Approximate CPP by program and redemption type
     cpp_table: dict[str, dict[str, float]] = {
+        # ── Credit card portals ───────────────────────────────────────────────
         "capital_one_venture_x":   {"travel_portal": 1.0, "business_class": 7.8, "first_class": 14.8},
         "capital_one_venture":     {"travel_portal": 1.0, "business_class": 7.8, "first_class": 14.8},
         "chase_sapphire_reserve":  {"travel_portal": 1.5, "business_class": 5.7, "first_class": 9.1},
         "chase_sapphire_preferred":{"travel_portal": 1.25,"business_class": 5.7, "first_class": 9.1},
-        "amex_platinum":           {"travel_portal": 1.0, "business_class": 6.0, "first_class": 11.1},
-        "amex_gold":               {"travel_portal": 1.0, "business_class": 6.0, "first_class": 11.1},
+        "amex_platinum":           {"travel_portal": 1.0, "business_class": 6.0, "first_class": 21.8},  # ANA First via VS
+        "amex_gold":               {"travel_portal": 1.0, "business_class": 6.0, "first_class": 21.8},
         "citi_thankyou_premier":   {"travel_portal": 1.0, "business_class": 7.8, "first_class": 14.8},
-        "united":    {"domestic": 2.0, "business_class": 5.7, "first_class": 8.0},
-        "turkish":   {"domestic": 2.0, "business_class": 7.8, "first_class": 14.8},
-        "aeroplan":  {"domestic": 1.8, "business_class": 6.5, "first_class": 9.5},
-        "alaska":    {"domestic": 2.0, "business_class": 5.7, "first_class": 14.3},
-        "american":  {"domestic": 1.5, "business_class": 6.7, "first_class": 9.1},
-        "hyatt":     {"hotel_standard": 1.5, "hotel_premium": 4.0, "travel_portal": 1.5},
+        "bilt_rewards":            {"travel_portal": 1.25,"business_class": 7.0, "first_class": 21.8},  # via Virgin Atlantic
+        "marriott_bonvoy":         {"travel_portal": 0.7, "hotel_standard": 0.7, "hotel_premium": 2.5,
+                                    "business_class": 1.5, "first_class": 2.5},  # poor for airlines
+        # ── Airline programs ──────────────────────────────────────────────────
+        "united":         {"domestic": 2.0, "business_class": 5.7, "first_class": 8.0},
+        "turkish":        {"domestic": 2.0, "business_class": 7.8, "first_class": 14.8},
+        "aeroplan":       {"domestic": 1.8, "business_class": 6.5, "first_class": 9.5},
+        "alaska":         {"domestic": 2.0, "business_class": 5.7, "first_class": 14.3},
+        "american":       {"domestic": 1.5, "business_class": 6.7, "first_class": 9.1},
+        "delta":          {"domestic": 1.2, "business_class": 6.0, "first_class": 6.0},  # dynamic pricing
+        "british_airways":{"domestic": 2.0, "business_class": 5.0, "first_class": 12.5},
+        "flying_blue":    {"domestic": 1.5, "business_class": 12.0, "first_class": 12.0},  # promo awards
+        "emirates":       {"domestic": 1.5, "business_class": 5.0, "first_class": 12.0},
+        "singapore":      {"domestic": 1.5, "business_class": 5.0, "first_class": 11.1},
+        "avianca":        {"domestic": 1.5, "business_class": 6.3, "first_class": 8.0},
+        "virgin_atlantic":{"domestic": 1.5, "business_class": 7.0, "first_class": 21.8},  # ANA First
+        "cathay_asia_miles":{"domestic": 1.5, "business_class": 6.7, "first_class": 9.1},
+        "jetblue":        {"domestic": 1.2, "business_class": 5.5, "first_class": 5.5},
+        "jal":            {"domestic": 1.5, "business_class": 5.0, "first_class": 15.4},
+        "hyatt":          {"hotel_standard": 1.5, "hotel_premium": 4.0, "travel_portal": 1.5},
     }
 
     prog_rates = cpp_table.get(program_id.lower(), {"travel_portal": 1.0, "business_class": 2.0, "first_class": 3.0})

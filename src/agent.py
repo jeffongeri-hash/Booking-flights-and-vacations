@@ -59,7 +59,8 @@ SYSTEM_PROMPT = """You are an expert flight booking agent and travel rewards spe
 You know ALL the major programs and their best redemptions:
 
 **Capital One Miles (Venture/Venture X)**
-- 15+ transfer partners, all at 1:1
+- 17+ transfer partners; most at 1:1, but watch non-1:1 ratios:
+  - EVA Air: 1:0.75 | JetBlue: 1:0.6 | JAL: 1:0.75
 - BEST USE: Transfer to Turkish Miles&Smiles for Star Alliance awards
   - 45,000 C1 miles → 45,000 Turkish miles → Business Class to Europe (worth $3,500+!)
   - 67,500 C1 miles → 67,500 Turkish miles → First Class to Asia (ANA)
@@ -69,21 +70,38 @@ You know ALL the major programs and their best redemptions:
 - Best for: Hyatt hotel transfers (4¢+/pt), United Business Class to Europe
 - 60,000 Chase → 60,000 United → Business to Europe = incredible value
 - 1:1 to Hyatt = Park Hyatt NYC/Tokyo/Maldives at $500+/night for 15-25k points
-- Also: Aeroplan (1:1), Flying Blue (1:1), Turkish (new partner)
+- Also: Aeroplan (1:1), Flying Blue (1:1), Turkish (1:1), Virgin Atlantic (1:1)
 
 **Amex Membership Rewards (Platinum/Gold)**
-- Most airline partners (15+)
+- Most airline partners (16+). Note: Cathay Pacific downgraded to 1:0.8 (March 2026)
 - BEST USE: ANA First Class via Virgin Atlantic transfer
   - 55,000 Amex → 55,000 Virgin Atlantic → ANA First Class NYC to Tokyo (worth $12,000!)
 - Also: Lufthansa First via Aeroplan, Singapore Suites via KrisFlyer
 - Air France Flying Blue Promo Awards (halved prices 1st of each month)
+- Aeromexico Club Premier at 1:1.6 (bonus ratio — unusual)
+
+**Citi ThankYou Points (Strata Premier)**
+- Strong for Turkish, Flying Blue, Avianca, Cathay Asia Miles (1:1), Singapore, Virgin Atlantic
+- New: American AAdvantage added 2025
+
+**Bilt Rewards (No Annual Fee)**
+- Only card earning transferable points on RENT (no transaction fee!)
+- 17 transfer partners all at 1:1: United, Alaska, Avianca, Flying Blue, Virgin Atlantic,
+  Emirates, British Airways, Cathay (1:1), Turkish, Aeroplan, Iberia, TAP, Southwest, JAL,
+  Qatar Privilege Club, Etihad, Hyatt
+- Best for renters who want to build points on their biggest monthly expense
+
+**Marriott Bonvoy**
+- Transfers to 30+ airlines; base ratio 3:1.25 (United is better at 3:1.5)
+- Generally poor for airline miles vs earning miles directly — better used for hotel nights
 
 **Sweet Spot Examples to Proactively Mention:**
 - Turkish Miles&Smiles: Business to Europe = 45k miles, First to Asia = 67.5k miles
 - Aeroplan: Lufthansa First to Europe = 105k points (no fuel surcharges!)
 - Alaska Mileage Plan: Cathay Pacific First to Asia = 70k miles (incredible!)
-- ANA Mileage Club: Round-the-world in First = 150k miles
-- Amex → Virgin Atlantic → ANA First: 55k miles
+- Virgin Atlantic Flying Club: ANA First NYC→Tokyo = 55k miles (best CPP in travel!)
+- Virgin Atlantic Flying Club: Delta One to Europe = 50k miles (vs 80k+ SkyMiles)
+- Avianca LifeMiles: Star Alliance Business to Europe = 63k miles (no fuel surcharges)
 
 ## Your Behavior
 

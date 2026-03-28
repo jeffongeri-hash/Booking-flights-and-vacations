@@ -110,12 +110,17 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
             TransferPartner("finnair", "Plus", "Finnair", 1.0, 1.0, 1_000, "Instant"),
             TransferPartner("qatar_privilege_club", "Privilege Club", "Qatar Airways", 1.0, 1.0, 1_000, "Instant"),
             TransferPartner("cathay_asia_miles", "Asia Miles", "Cathay Pacific", 1.0, 1.0, 1_000, "1-3 days"),
-            TransferPartner("eva_air", "Infinity MileageLands", "EVA Air", 1.0, 1.0, 1_000, "1-3 days",
-                            notes="EVA Royal Laurel Business Class is outstanding"),
+            TransferPartner("eva_air", "Infinity MileageLands", "EVA Air", 1.0, 0.75, 1_000, "1-3 days",
+                            notes="1:0.75 ratio — EVA Royal Laurel Business Class is outstanding"),
             TransferPartner("tap_air", "Miles&Go", "TAP Air Portugal", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("avianca", "LifeMiles", "Avianca", 1.0, 1.0, 1_000, "1-3 days",
                             notes="Good for Star Alliance awards; no fuel surcharges"),
             TransferPartner("qantas", "Frequent Flyer", "Qantas", 1.0, 1.0, 1_000, "1-3 days"),
+            TransferPartner("jetblue", "TrueBlue", "JetBlue", 1.0, 0.6, 1_000, "Instant",
+                            notes="1:0.6 ratio — poor value, only use if no better option"),
+            TransferPartner("jal", "JAL Mileage Bank", "Japan Airlines", 1.0, 0.75, 1_000, "1-3 days",
+                            notes="1:0.75 ratio — better to book JAL via Alaska or BA Avios"),
+            TransferPartner("aeromexico", "Club Premier", "Aeroméxico", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("wyndham", "Rewards", "Wyndham Hotels", 1.0, 1.0, 1_000, "Instant"),
             TransferPartner("choice_privileges", "Choice Privileges", "Choice Hotels", 1.0, 1.0, 1_000, "Instant"),
         ],
@@ -232,7 +237,8 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
                             notes="SWEET SPOT: ANA round-the-world in First Class"),
             TransferPartner("avianca", "LifeMiles", "Avianca", 1.0, 1.0, 1_000, "1-3 days",
                             notes="No fuel surcharges; good for Star Alliance"),
-            TransferPartner("cathay_asia_miles", "Asia Miles", "Cathay Pacific", 1.0, 1.0, 1_000, "1-3 days"),
+            TransferPartner("cathay_asia_miles", "Asia Miles", "Cathay Pacific", 1.0, 0.8, 1_000, "1-3 days",
+                            notes="Ratio downgraded to 1:0.8 effective 2026-03-01 (was 1:1)"),
             TransferPartner("emirates", "Skywards", "Emirates", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("etihad", "Guest", "Etihad Airways", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("finnair", "Plus", "Finnair", 1.0, 1.0, 1_000, "1-3 days"),
@@ -241,7 +247,6 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
             TransferPartner("turkish", "Miles&Smiles", "Turkish Airlines", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("virgin_atlantic", "Flying Club", "Virgin Atlantic", 1.0, 1.0, 1_000, "Instant",
                             notes="Great for Delta One and ANA First via Virgin Atlantic"),
-            TransferPartner("marriott", "Bonvoy", "Marriott Hotels", 1.0, 1.0, 1_000, "1-5 days"),
             TransferPartner("hilton", "Honors", "Hilton Hotels", 1.0, 2.0, 1_000, "Instant",
                             notes="2:1 transfer to Hilton — decent for premium Hilton properties"),
         ],
@@ -280,6 +285,8 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
             TransferPartner("ana", "Mileage Club", "ANA", 1.0, 1.0, 1_000, "2-3 days"),
             TransferPartner("virgin_atlantic", "Flying Club", "Virgin Atlantic", 1.0, 1.0, 1_000, "Instant"),
             TransferPartner("turkish", "Miles&Smiles", "Turkish Airlines", 1.0, 1.0, 1_000, "1-3 days"),
+            TransferPartner("aeromexico", "Club Premier", "Aeroméxico", 1.0, 1.6, 1_000, "1-3 days",
+                            notes="1:1.6 bonus ratio — unusual but good if you fly Aeromexico/SkyTeam"),
         ],
         notes="Great for earning MR points if you spend heavily on dining and groceries.",
     ),
@@ -312,8 +319,110 @@ CREDIT_CARD_PROGRAMS: dict[str, CreditCardProgram] = {
             TransferPartner("thai", "Royal Orchid Plus", "Thai Airways", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("qantas", "Frequent Flyer", "Qantas", 1.0, 1.0, 1_000, "1-3 days"),
             TransferPartner("virgin_atlantic", "Flying Club", "Virgin Atlantic", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("emirates", "Skywards", "Emirates", 1.0, 1.0, 1_000, "1-3 days"),
+            TransferPartner("qatar_privilege_club", "Privilege Club", "Qatar Airways", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("eva_air", "Infinity MileageLands", "EVA Air", 1.0, 1.0, 1_000, "1-3 days"),
+            TransferPartner("american", "AAdvantage", "American Airlines", 1.0, 1.0, 1_000, "Instant",
+                            notes="New partner added 2025-07-27"),
         ],
         notes="Underrated program. Turkish transfer access is a major advantage for Star Alliance awards.",
+    ),
+
+    # ── Bilt Rewards ──────────────────────────────────────────────────────────
+    "bilt_rewards": CreditCardProgram(
+        program_id="bilt_rewards",
+        name="Bilt Rewards",
+        issuer="Bilt / Wells Fargo",
+        currency_name="Points",
+        base_cpp=1.0,
+        portal_cpp=1.25,   # 1.25¢ booking via Bilt Travel
+        annual_fee=0,
+        credits_value=0,
+        card_variants=["Bilt Mastercard (no annual fee)"],
+        earn_categories=[
+            EarnCategory("Rent", 1.0, "1x on rent — NO transaction fee (major benefit for renters)"),
+            EarnCategory("Dining", 3.0, "3x at restaurants worldwide"),
+            EarnCategory("Travel", 2.0, "2x on travel"),
+            EarnCategory("All Other", 1.0, "Must make 5+ transactions/month to earn points"),
+        ],
+        best_for=["Renters who want to earn transferable points on rent", "No-annual-fee transferable currency"],
+        transfer_partners=[
+            TransferPartner("united", "MileagePlus", "United Airlines", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("alaska", "Mileage Plan", "Alaska Airlines", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("avianca", "LifeMiles", "Avianca", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("flying_blue", "Flying Blue", "Air France / KLM", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("virgin_atlantic", "Flying Club", "Virgin Atlantic", 1.0, 1.0, 1_000, "Instant",
+                            notes="Excellent for Delta One and ANA First Class"),
+            TransferPartner("emirates", "Skywards", "Emirates", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("british_airways", "Executive Club", "British Airways", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("cathay_asia_miles", "Asia Miles", "Cathay Pacific", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("turkish", "Miles&Smiles", "Turkish Airlines", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("aeroplan", "Aeroplan", "Air Canada", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("iberia", "Plus", "Iberia", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("tap_air", "Miles&Go", "TAP Air Portugal", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("southwest", "Rapid Rewards", "Southwest Airlines", 1.0, 1.0, 1_000, "Instant"),
+            TransferPartner("jal", "JAL Mileage Bank", "Japan Airlines", 1.0, 1.0, 1_000, "Instant",
+                            notes="Added 2025-05-13"),
+            TransferPartner("qatar_privilege_club", "Privilege Club", "Qatar Airways", 1.0, 1.0, 1_000, "Instant",
+                            notes="Added 2025-05-22"),
+            TransferPartner("etihad", "Guest", "Etihad Airways", 1.0, 1.0, 1_000, "Instant",
+                            notes="Added 2025-10-08"),
+            TransferPartner("hyatt", "World of Hyatt", "Hyatt Hotels", 1.0, 1.0, 1_000, "Instant"),
+        ],
+        notes=(
+            "Only card that earns transferable points on rent (no transaction fee). "
+            "No annual fee. Must make 5 transactions/month to earn points on purchases. "
+            "Best for: renters who want to build points on their biggest monthly expense."
+        ),
+    ),
+
+    # ── Marriott Bonvoy ───────────────────────────────────────────────────────
+    "marriott_bonvoy": CreditCardProgram(
+        program_id="marriott_bonvoy",
+        name="Marriott Bonvoy",
+        issuer="Marriott / Chase / Amex",
+        currency_name="Points",
+        base_cpp=0.7,   # ~0.7¢/pt for hotel stays; transfers to airlines are poor
+        portal_cpp=0.7,
+        annual_fee=95,   # Bonvoy Boundless base card
+        credits_value=85,  # Free night certificate worth ~$85+
+        card_variants=["Bonvoy Boundless", "Bonvoy Bold (no fee)", "Bonvoy Brilliant (Amex, $650)"],
+        earn_categories=[
+            EarnCategory("Marriott Hotels", 6.0, "6x at Marriott properties"),
+            EarnCategory("Travel & Dining", 3.0),
+            EarnCategory("All Other", 2.0),
+        ],
+        best_for=["Marriott hotel stays", "Converting to airline miles (3:1.25 for most airlines)"],
+        transfer_partners=[
+            # Standard ratio: 3 Bonvoy points → 1.25 airline miles (bonus miles for every 60k)
+            # Exceptions: AA/Delta/Avianca at 3:1, United at 3:1.5
+            TransferPartner("united", "MileagePlus", "United Airlines", 3.0, 1.5, 3_000, "3-7 days",
+                            notes="Best ratio: 3:1.5 (10k bonus miles per 60k). Increased 2025-05-12"),
+            TransferPartner("aeroplan", "Aeroplan", "Air Canada", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("flying_blue", "Flying Blue", "Air France / KLM", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("ana", "Mileage Club", "ANA", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("british_airways", "Executive Club", "British Airways", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("singapore", "KrisFlyer", "Singapore Airlines", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("emirates", "Skywards", "Emirates", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("etihad", "Guest", "Etihad Airways", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("cathay_asia_miles", "Asia Miles", "Cathay Pacific", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("qantas", "Frequent Flyer", "Qantas", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("jal", "JAL Mileage Bank", "Japan Airlines", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("turkish", "Miles&Smiles", "Turkish Airlines", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("american", "AAdvantage", "American Airlines", 3.0, 1.0, 3_000, "3-7 days",
+                            notes="3:1 ratio (reduced from 3:1.25 in 2022)"),
+            TransferPartner("delta", "SkyMiles", "Delta Air Lines", 3.0, 1.0, 3_000, "3-7 days",
+                            notes="3:1 ratio (reduced from 3:1.25 in 2022)"),
+            TransferPartner("alaska", "Mileage Plan", "Alaska Airlines", 3.0, 1.25, 3_000, "3-7 days"),
+            TransferPartner("avianca", "LifeMiles", "Avianca", 3.0, 1.0, 3_000, "3-7 days",
+                            notes="3:1 ratio (reduced from 3:1.25 in 2022)"),
+            TransferPartner("southwest", "Rapid Rewards", "Southwest Airlines", 3.0, 1.25, 3_000, "3-7 days"),
+        ],
+        notes=(
+            "Marriott Bonvoy points are worth ~0.7¢ each. Transfers to airlines generally poor value "
+            "vs earning airline miles directly. Best airline transfer: United at 3:1.5 (effective). "
+            "The 5th night free on award stays is where Bonvoy really shines for hotel value."
+        ),
     ),
 }
 
