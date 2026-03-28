@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import datetime
+from functools import lru_cache
 from typing import Optional
+
+from .utils import _import_fli_common, resolve_airport_enum, seat_type_enum
 
 logger = logging.getLogger(__name__)
 
@@ -77,49 +80,18 @@ class FlightOption:
 
 # ─── fli integration ─────────────────────────────────────────────────────────
 
+@lru_cache(maxsize=None)
 def _import_fli():
-    """Lazy-import fli to give a clear error if not installed."""
+    """Lazy-import fli search-specific classes (cached)."""
     try:
-        from fli.models import (
-            Airport,
-            FlightResult,
-            FlightSearchFilters,
-            FlightSegment,
-            MaxStops,
-            PassengerInfo,
-            SeatType,
-            SortBy,
-            TripType,
-        )
+        from fli.models import FlightResult, FlightSearchFilters, SortBy
         from fli.search import SearchFlights
-        return Airport, FlightResult, FlightSearchFilters, FlightSegment, MaxStops, PassengerInfo, SeatType, SortBy, TripType, SearchFlights
+        return FlightResult, FlightSearchFilters, SortBy, SearchFlights
     except ImportError:
         raise ImportError(
             "The 'fli' library is required. Install it with:\n"
             "  pip install 'fli @ git+https://github.com/punitarani/fli.git'"
         )
-
-
-def _resolve_airport_enum(code: str, Airport):
-    """Resolve an IATA code string to the fli Airport enum member."""
-    code = code.strip().upper()
-    try:
-        return Airport[code]
-    except KeyError:
-        raise ValueError(
-            f"Airport code '{code}' not found in fli's Airport enum. "
-            "Use a valid IATA airport code."
-        )
-
-
-def _seat_type_enum(cabin: str, SeatType):
-    mapping = {
-        "economy": SeatType.ECONOMY,
-        "premium_economy": SeatType.PREMIUM_ECONOMY,
-        "business": SeatType.BUSINESS,
-        "first": SeatType.FIRST,
-    }
-    return mapping.get(cabin.lower(), SeatType.ECONOMY)
 
 
 def _max_stops_enum(max_stops_val: int, MaxStops):
@@ -213,14 +185,14 @@ def search_flights(
         List of FlightOption objects sorted by the requested criteria.
         Returns empty list if no results found.
     """
-    (Airport, FlightResult, FlightSearchFilters, FlightSegment,
-     MaxStops, PassengerInfo, SeatType, SortBy, TripType, SearchFlights) = _import_fli()
+    Airport, FlightSegment, MaxStops, PassengerInfo, SeatType, TripType = _import_fli_common()
+    FlightResult, FlightSearchFilters, SortBy, SearchFlights = _import_fli()
 
     is_round_trip = return_date is not None
     trip_type = TripType.ROUND_TRIP if is_round_trip else TripType.ONE_WAY
 
-    origin_enum = _resolve_airport_enum(origin, Airport)
-    dest_enum = _resolve_airport_enum(destination, Airport)
+    origin_enum = resolve_airport_enum(origin, Airport)
+    dest_enum = resolve_airport_enum(destination, Airport)
 
     segments = [
         FlightSegment(
@@ -240,7 +212,7 @@ def search_flights(
         trip_type=trip_type,
         passenger_info=PassengerInfo(adults=adults, children=children),
         flight_segments=segments,
-        seat_type=_seat_type_enum(cabin, SeatType),
+        seat_type=seat_type_enum(cabin, SeatType),
         stops=_max_stops_enum(max_stops, MaxStops) if max_stops >= 0 else None,
         sort_by=_sort_by_enum(sort_by, SortBy),
     )

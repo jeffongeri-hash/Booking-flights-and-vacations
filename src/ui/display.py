@@ -8,6 +8,7 @@ Provides beautiful tables, panels, and formatted output for:
 """
 from __future__ import annotations
 
+from datetime import date as date_cls, datetime
 from typing import TYPE_CHECKING
 
 from rich.console import Console
@@ -168,7 +169,6 @@ def display_cheapest_calendar(result: "CheapestResult", top_n: int = 10) -> None
     table.add_column("Trip Type", width=12)
     table.add_column("Return Date", width=12)
 
-    from datetime import date as date_cls
     cheapest = result.day_prices[0].price
 
     for i, dp in enumerate(result.top_n_cheapest(top_n), 1):
@@ -361,7 +361,6 @@ def _format_time(iso_time: str) -> str:
     if not iso_time:
         return "—"
     try:
-        from datetime import datetime
         dt = datetime.fromisoformat(iso_time)
         return dt.strftime("%H:%M")
     except (ValueError, TypeError):
@@ -372,7 +371,6 @@ def _format_time(iso_time: str) -> str:
 def _calc_layover(arrival_iso: str, next_departure_iso: str) -> str:
     """Calculate layover duration between two flights."""
     try:
-        from datetime import datetime
         arr = datetime.fromisoformat(arrival_iso)
         dep = datetime.fromisoformat(next_departure_iso)
         diff = dep - arr

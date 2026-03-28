@@ -6,9 +6,13 @@ a sorted calendar of prices, making it easy to find the cheapest travel days.
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date, timedelta
+from functools import lru_cache
 from typing import Optional
+
+from .utils import _import_fli_common, resolve_airport_enum, seat_type_enum
 
 logger = logging.getLogger(__name__)
 
@@ -57,41 +61,18 @@ class CheapestResult:
 
 # ─── fli integration ─────────────────────────────────────────────────────────
 
+@lru_cache(maxsize=None)
 def _import_fli():
+    """Lazy-import fli date-search-specific classes (cached)."""
     try:
-        from fli.models import (
-            Airport,
-            DateSearchFilters,
-            FlightSegment,
-            MaxStops,
-            PassengerInfo,
-            SeatType,
-            TripType,
-        )
+        from fli.models import DateSearchFilters
         from fli.search import SearchDates, DatePrice
-        return Airport, DateSearchFilters, FlightSegment, MaxStops, PassengerInfo, SeatType, TripType, SearchDates, DatePrice
+        return DateSearchFilters, SearchDates, DatePrice
     except ImportError:
         raise ImportError(
             "The 'fli' library is required. Install it with:\n"
             "  pip install 'fli @ git+https://github.com/punitarani/fli.git'"
         )
-
-
-def _resolve_airport(code: str, Airport):
-    code = code.strip().upper()
-    try:
-        return Airport[code]
-    except KeyError:
-        raise ValueError(f"Airport code '{code}' not found. Use a valid IATA code.")
-
-
-def _seat_type(cabin: str, SeatType):
-    return {
-        "economy": SeatType.ECONOMY,
-        "premium_economy": SeatType.PREMIUM_ECONOMY,
-        "business": SeatType.BUSINESS,
-        "first": SeatType.FIRST,
-    }.get(cabin.lower(), SeatType.ECONOMY)
 
 
 # ─── Public API ──────────────────────────────────────────────────────────────
@@ -121,8 +102,8 @@ def find_cheapest_flights(
     Returns:
         CheapestResult with day_prices sorted cheapest first.
     """
-    (Airport, DateSearchFilters, FlightSegment, MaxStops,
-     PassengerInfo, SeatType, TripType, SearchDates, DatePrice) = _import_fli()
+    Airport, FlightSegment, MaxStops, PassengerInfo, SeatType, TripType = _import_fli_common()
+    DateSearchFilters, SearchDates, DatePrice = _import_fli()
 
     # Default start date = tomorrow
     if start_date is None:
@@ -135,8 +116,8 @@ def find_cheapest_flights(
     from_str = start_dt.strftime("%Y-%m-%d")
     to_str = end_dt.strftime("%Y-%m-%d")
 
-    origin_enum = _resolve_airport(origin, Airport)
-    dest_enum = _resolve_airport(destination, Airport)
+    origin_enum = resolve_airport_enum(origin, Airport)
+    dest_enum = resolve_airport_enum(destination, Airport)
 
     fli_trip_type = TripType.ROUND_TRIP if trip_type == "round_trip" else TripType.ONE_WAY
 
@@ -152,7 +133,7 @@ def find_cheapest_flights(
         ],
         from_date=from_str,
         to_date=to_str,
-        seat_type=_seat_type(cabin, SeatType),
+        seat_type=seat_type_enum(cabin, SeatType),
         duration=return_days if fli_trip_type == TripType.ROUND_TRIP else None,
     )
 
@@ -229,27 +210,35 @@ def find_cheapest_any_destination(
     all_results: list[dict] = []
     errors: list[str] = []
 
-    for dest in destinations:
-        try:
-            result = find_cheapest_flights(
-                origin=origin,
-                destination=dest,
-                start_date=start_date,
-                days=days,
-                cabin=cabin,
-                adults=adults,
-            )
-            if result.cheapest:
-                all_results.append({
-                    "origin": origin_upper,
-                    "destination": dest,
-                    "date": result.cheapest.travel_date,
-                    "price": result.cheapest.price,
-                    "currency": result.cheapest.currency,
-                })
-        except Exception as e:
-            errors.append(f"{dest}: {e}")
-            continue
+    def _search_one(dest: str) -> dict | None:
+        result = find_cheapest_flights(
+            origin=origin,
+            destination=dest,
+            start_date=start_date,
+            days=days,
+            cabin=cabin,
+            adults=adults,
+        )
+        if result.cheapest:
+            return {
+                "origin": origin_upper,
+                "destination": dest,
+                "date": result.cheapest.travel_date,
+                "price": result.cheapest.price,
+                "currency": result.cheapest.currency,
+            }
+        return None
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures = {executor.submit(_search_one, dest): dest for dest in destinations}
+        for future in as_completed(futures):
+            dest = futures[future]
+            try:
+                entry = future.result()
+                if entry:
+                    all_results.append(entry)
+            except Exception as e:
+                errors.append(f"{dest}: {e}")
 
     if errors:
         logger.warning("Some destination searches failed: %s", "; ".join(errors))

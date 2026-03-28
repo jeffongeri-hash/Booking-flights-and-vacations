@@ -12,53 +12,13 @@ from typing import Optional
 from .programs import PROGRAMS, get_sweet_spots_for_route
 from .credit_cards import CREDIT_CARD_PROGRAMS, find_cards_that_transfer_to
 from .transfers import suggest_transfer_paths, calculate_transfer
-
-
-# ─── Region mapping ───────────────────────────────────────────────────────────
-
-# Maps IATA airport codes to world regions for award zone lookups
-AIRPORT_REGION: dict[str, str] = {
-    # North America
-    **{c: "North America" for c in [
-        "JFK","LGA","EWR","BOS","PHL","BWI","DCA","IAD","MIA","FLL","MCO","TPA",
-        "ATL","CLT","RDU","IAH","HOU","DFW","DAL","MSY","ORD","MDW","DTW","MSP",
-        "MKE","IND","CMH","CLE","PIT","STL","MCI","LAX","SFO","SJC","OAK","SEA",
-        "PDX","LAS","PHX","DEN","SLC","SAN","SMF","RNO","ABQ","HNL","OGG","ANC",
-        "YYZ","YUL","YVR","YYC","MEX","CUN","SJD",
-    ]},
-    # Caribbean
-    **{c: "Caribbean" for c in ["MBJ","NAS","PUJ","SDQ","SJU"]},
-    # Europe
-    **{c: "Europe" for c in [
-        "LHR","LGW","LCY","STN","MAN","BHX","EDI","GLA","DUB",
-        "CDG","ORY","AMS","FRA","MUC","BER","TXL","ZRH","GVA","VIE","BRU",
-        "CPH","OSL","ARN","HEL","LIS","OPO","MAD","BCN","FCO","MXP","VCE","NAP",
-        "ATH","WAW","PRG","BUD","OTP","SVO","DME","LED",
-    ]},
-    # Middle East
-    **{c: "Middle East" for c in [
-        "DXB","AUH","DOH","IST","SAW","TLV","AMM","KWI","BAH","RUH","JED","MCT",
-    ]},
-    # Asia
-    **{c: "Asia" for c in [
-        "PEK","PKX","PVG","SHA","CAN","SZX","HKG","TPE","NRT","HND","KIX","NGO",
-        "ICN","GMP","SIN","BKK","DMK","KUL","CGK","DPS","MNL","SGN","HAN",
-        "BOM","DEL","BLR","MAA","CMB","KTM","ALA","TAS",
-    ]},
-    # Africa
-    **{c: "Africa" for c in ["JNB","CPT","DUR","NBO","ADD","LOS","ACC","CAI","CMN","TUN"]},
-    # South America
-    **{c: "South America" for c in [
-        "GRU","CGH","GIG","BSB","EZE","AEP","SCL","BOG","MDE","LIM","UIO","GYE","MVD",
-    ]},
-    # Australia & Oceania
-    **{c: "Australia" for c in ["SYD","MEL","BNE","PER","ADL","AKL","CHC","WLG"]},
-}
+from ..flights.airports import get_airport
 
 
 def get_region(airport_code: str) -> str:
     """Get world region for an airport code."""
-    return AIRPORT_REGION.get(airport_code.upper(), "Unknown")
+    airport = get_airport(airport_code.upper())
+    return airport.region if airport else "Unknown"
 
 
 # ─── Result models ────────────────────────────────────────────────────────────
@@ -133,8 +93,15 @@ def find_best_redemptions(
     Returns:
         List of PointsRedemption options, ranked best CPP first.
     """
-    origin_region = get_region(origin)
-    dest_region = get_region(destination)
+    origin_region = get_region(origin).lower()
+    dest_region = get_region(destination).lower()
+    cabin_lower = cabin.lower()
+
+    # Pre-compute card transfer mapping to avoid repeated calls per program
+    card_map: dict[str, list] = {
+        prog_id: find_cards_that_transfer_to(prog_id)
+        for prog_id in PROGRAMS
+    }
 
     options: list[PointsRedemption] = []
 
@@ -143,18 +110,13 @@ def find_best_redemptions(
         # Find applicable zone
         matching_miles = None
         for zone in prog.award_zones:
-            orig_match = (
-                origin_region.lower() in zone.origin_region.lower() or
-                zone.origin_region.lower() in origin_region.lower()
-            )
-            dest_match = (
-                dest_region.lower() in zone.destination_region.lower() or
-                zone.destination_region.lower() in dest_region.lower()
-            )
-            if orig_match and dest_match:
-                if cabin == "economy":
+            zone_orig = zone.origin_region.lower()
+            zone_dest = zone.destination_region.lower()
+            if (origin_region in zone_orig or zone_orig in origin_region) and \
+               (dest_region in zone_dest or zone_dest in dest_region):
+                if cabin_lower == "economy":
                     matching_miles = zone.economy_miles
-                elif cabin in ("business", "biz"):
+                elif cabin_lower in ("business", "biz"):
                     matching_miles = zone.business_miles
                 else:  # first
                     matching_miles = zone.first_miles or zone.business_miles
@@ -170,34 +132,29 @@ def find_best_redemptions(
 
         cpp = round((cash_equiv * 100) / matching_miles, 2) if matching_miles > 0 else 0.0
 
-        # Find which credit cards can transfer here
-        card_matches = find_cards_that_transfer_to(prog_id)
+        card_matches = card_map[prog_id]
         transfer_cards = [c.program_id for c, _ in card_matches]
 
         # Filter by available_points if provided
         if available_points:
-            # Check if user has enough in any transferable card or directly
-            has_enough = any(
-                available_points.get(card_id, 0) >= matching_miles
-                for card_id in transfer_cards
-            ) or available_points.get(prog_id, 0) >= matching_miles
+            has_enough = (
+                any(available_points.get(card_id, 0) >= matching_miles for card_id in transfer_cards)
+                or available_points.get(prog_id, 0) >= matching_miles
+            )
             if not has_enough:
                 continue
 
-        # Check for sweet spot match
-        is_sweet = any(
-            sp.example_cabin.lower() in cabin.lower() or cabin.lower() in sp.example_cabin.lower()
-            for sp in prog.sweet_spots
-        )
-
-        # Get best sweet spot details
+        # Check for sweet spot match and get booking details
+        is_sweet = False
         how_to = ""
         tips = ""
         for sp in prog.sweet_spots:
-            if cabin.lower() in sp.example_cabin.lower() or sp.example_cabin.lower() in cabin.lower():
+            sp_cabin = sp.example_cabin.lower()
+            if cabin_lower in sp_cabin or sp_cabin in cabin_lower:
+                is_sweet = True
                 how_to = sp.how_to_book
                 tips = sp.tips
-                cpp = max(cpp, sp.cpp)  # Use known sweet spot CPP if better
+                cpp = max(cpp, sp.cpp)
                 cash_equiv = max(cash_equiv, sp.typical_cash_value_usd)
                 break
 
@@ -228,27 +185,28 @@ def find_best_redemptions(
         ))
 
     # ── Add known sweet spots not covered by zone matching ───────────────────
+    included_ids = {o.program_id for o in options}
     for prog_id, prog in PROGRAMS.items():
-        already_included = any(o.program_id == prog_id for o in options)
-        if not already_included:
-            for sp in prog.sweet_spots:
-                if cabin.lower() in sp.example_cabin.lower():
-                    card_matches = find_cards_that_transfer_to(prog_id)
-                    options.append(PointsRedemption(
-                        rank=0,
-                        program_name=prog.name,
-                        program_id=prog_id,
-                        alliance=prog.alliance,
-                        airline=prog.airline,
-                        miles_required=sp.example_miles,
-                        cabin=sp.example_cabin,
-                        cash_equivalent_usd=sp.typical_cash_value_usd,
-                        cpp=sp.cpp,
-                        transfer_from=[c.program_id for c, _ in card_matches],
-                        sweet_spot=True,
-                        how_to_book=sp.how_to_book,
-                        tips=sp.tips,
-                    ))
+        if prog_id in included_ids:
+            continue
+        for sp in prog.sweet_spots:
+            if cabin_lower in sp.example_cabin.lower():
+                card_matches = card_map[prog_id]
+                options.append(PointsRedemption(
+                    rank=0,
+                    program_name=prog.name,
+                    program_id=prog_id,
+                    alliance=prog.alliance,
+                    airline=prog.airline,
+                    miles_required=sp.example_miles,
+                    cabin=sp.example_cabin,
+                    cash_equivalent_usd=sp.typical_cash_value_usd,
+                    cpp=sp.cpp,
+                    transfer_from=[c.program_id for c, _ in card_matches],
+                    sweet_spot=True,
+                    how_to_book=sp.how_to_book,
+                    tips=sp.tips,
+                ))
 
     # Sort by CPP descending
     options.sort(key=lambda x: (-x.cpp, -x.sweet_spot))
@@ -407,5 +365,6 @@ def _estimate_cash_value(origin: str, destination: str, cabin: str) -> int:
     else:
         base = {"economy": 700, "business": 3000, "first": 8000}
 
-    cabin_key = "economy" if "economy" in cabin.lower() else ("business" if "business" in cabin.lower() or "biz" in cabin.lower() else "first")
+    c = cabin.lower()
+    cabin_key = "economy" if "economy" in c else ("business" if "business" in c or "biz" in c else "first")
     return base.get(cabin_key, base["economy"])

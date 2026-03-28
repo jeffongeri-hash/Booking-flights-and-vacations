@@ -653,6 +653,9 @@ def _execute_tool(tool_name: str, tool_input: dict) -> str:
 
 # ─── Agent class ──────────────────────────────────────────────────────────────
 
+_MAX_HISTORY_TURNS = 20  # Keep last N user+assistant turn pairs to bound context
+
+
 class FlightBookingAgent:
     """Conversational flight booking agent powered by Claude Opus 4.6."""
 
@@ -662,9 +665,16 @@ class FlightBookingAgent:
         )
         self.messages: list[dict] = []
 
+    def _trim_history(self) -> None:
+        """Keep message history bounded to avoid context-window overflow."""
+        max_messages = _MAX_HISTORY_TURNS * 2  # each turn = user + assistant
+        if len(self.messages) > max_messages:
+            self.messages = self.messages[-max_messages:]
+
     def chat(self, user_input: str) -> str:
         """Send a message and get a streaming response with tool use."""
         self.messages.append({"role": "user", "content": user_input})
+        self._trim_history()
 
         # Agentic loop — keep going until Claude stops calling tools
         while True:
